@@ -6,5 +6,7 @@
     "directory": "./dist",
     // Send unknown paths like /leaderboard to index.html, so React Router can show the right page
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Lets Cloudflare build preview copies of pull requests (they can't log in: CORS only allows the live site)
+  "previews": {}
 }
