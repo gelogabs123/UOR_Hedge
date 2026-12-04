@@ -5,7 +5,12 @@ from fastapi import APIRouter, Depends, Path, Query
 import models
 import schemas
 from dependencies import get_current_user
-from market_data import get_bid_and_ask, get_latest_price, get_tradable_stocks
+from market_data import (
+    get_bid_and_ask,
+    get_company_names,
+    get_latest_price,
+    get_tradable_stocks,
+)
 
 router = APIRouter(prefix="/market", tags=["Market Data"])
 
@@ -19,9 +24,10 @@ def get_quote(
     symbol = symbol.upper()
     last_trade_price = get_latest_price(symbol)
     bid_price, ask_price = get_bid_and_ask(symbol)
-
+    name = get_company_names([symbol])[symbol]
     return {
         "symbol": symbol,
+        "name": name,
         "last_trade_price": round(last_trade_price, 2),
         "bid_price": round(bid_price, 2) if bid_price is not None else None,
         "ask_price": round(ask_price, 2) if ask_price is not None else None,

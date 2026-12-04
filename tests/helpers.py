@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
+from alpaca.common.exceptions import APIError
 from fastapi.testclient import TestClient
 
 import corporate_actions
@@ -81,6 +82,23 @@ def fake_daily_bars(closes_by_symbol):
 def use_price_history(monkeypatch, closes_by_symbol):
     """Fakes Alpaca's historical daily bars with the given closing prices."""
     monkeypatch.setattr(market_data.stock_data_client, "get_stock_bars", fake_daily_bars(closes_by_symbol))
+
+
+def use_company_names(monkeypatch, names):
+    """Fakes Alpaca's one-company lookup: {"AAPL": "Apple Inc."}. Unknown symbols are "not found".
+
+    Returns a list recording each symbol looked up, so a test can check names are remembered.
+    """
+    lookups = []
+
+    def get_asset(symbol):
+        lookups.append(symbol)
+        if symbol not in names:
+            raise APIError('{"message": "asset not found"}')
+        return {"symbol": symbol, "name": names[symbol]}
+
+    monkeypatch.setattr(market_data.trading_client, "get_asset", get_asset)
+    return lookups
 
 
 def use_stock_list(monkeypatch, stocks):

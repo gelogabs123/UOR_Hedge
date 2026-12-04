@@ -26,7 +26,10 @@ export default function QuotePanel({ symbol, quote, error, loading, updatedAt, o
   return (
     <section className={loading ? 'card quote stale' : 'card quote'}>
       <div className="quote-header">
-        <h2>{quote.symbol}</h2>
+        <div>
+          <h2>{quote.symbol}</h2>
+          {quote.name && <p className="company-name">{quote.name}</p>}
+        </div>
         <div className="refresh">
           {updatedAt && <span className="muted">Updated {updatedAt.toLocaleTimeString()}</span>}
           <button type="button" className="secondary-button" onClick={onRefresh}>

@@ -84,6 +84,12 @@ export default function DashboardPage() {
                     <tr key={holding.symbol}>
                       <th scope="row">
                         <Link to={`/trade?symbol=${holding.symbol}`}>{holding.symbol}</Link>
+                        {holding.name && (
+                          // title: hovering shows the full name when it's cut short
+                          <span className="company-name" title={holding.name}>
+                            {holding.name}
+                          </span>
+                        )}
                       </th>
                       <td>{formatShares(holding.quantity)}</td>
                       <td>{formatMoney(holding.average_buy_price)}</td>

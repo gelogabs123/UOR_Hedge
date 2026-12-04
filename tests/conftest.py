@@ -1,6 +1,7 @@
 import os
 
 import pytest
+from alpaca.common.exceptions import APIError
 from sqlalchemy import text
 
 import market_data
@@ -20,6 +21,12 @@ def fresh_database():
     yield
 
 
+def unknown_company(symbol):
+    """Default fake for Alpaca's company lookup: knows no names, so pages show just the symbol.
+    Tests that care about names use use_company_names() from helpers.py."""
+    raise APIError('{"message": "asset not found"}')
+
+
 @pytest.fixture(autouse=True)
 def block_real_alpaca(monkeypatch):
     """Fail loudly if a test reaches the real Alpaca API instead of a fake."""
@@ -32,6 +39,7 @@ def block_real_alpaca(monkeypatch):
         monkeypatch.setattr(market_data.stock_data_client, method_name, refuse(method_name))
 
     monkeypatch.setattr(market_data.trading_client, "get_all_assets", refuse("get_all_assets"))
+    monkeypatch.setattr(market_data.trading_client, "get_asset", unknown_company)
     monkeypatch.setattr(
         market_data.corporate_actions_client, "get_corporate_actions", refuse("get_corporate_actions")
     )

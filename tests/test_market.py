@@ -26,6 +26,7 @@ def test_quote_returns_bid_ask_and_last_trade(monkeypatch):
     resp = get_quote(register_and_login("quinn"), "AAPL")
     assert resp.json() == {
         "symbol": "AAPL",
+        "name": "",  # no company name known in this test (see test_company_names.py)
         "last_trade_price": 150.00,
         "bid_price": 149.95,
         "ask_price": 150.05,
