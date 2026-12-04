@@ -39,7 +39,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <span className="brand">UOR Hedge</span>
+        <span className="brand">Henley Trust Capital</span>
         <nav>
           {user ? (
             PAGES.map((page) => (
