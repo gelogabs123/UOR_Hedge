@@ -297,6 +297,19 @@ button:disabled {
   border-bottom: none;
 }
 
+/* Company name under a ticker symbol: smaller and muted, cut short with "…" if it's long */
+.company-name {
+  display: block;
+  max-width: 26ch;
+  margin: 2px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
 /* ---------- Trade ---------- */
 
 .trade-page h1 {
@@ -389,6 +402,13 @@ button:disabled {
 
 .quote-header h2 {
   margin: 0;
+}
+
+/* The quote card has room for the whole name, wrapped onto a second line if needed */
+.quote-header .company-name {
+  max-width: none;
+  white-space: normal;
+  font-size: 0.9rem;
 }
 
 .quote-grid,

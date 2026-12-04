@@ -167,6 +167,7 @@ def get_tradable_stocks() -> list[dict]:
         if asset.get("tradable")
     ]
     _stock_list_cache["loaded_at"] = time.monotonic()
+    _company_names.update({stock["symbol"]: stock["name"] for stock in _stock_list_cache["stocks"]})
     return _stock_list_cache["stocks"]
 
 
@@ -174,6 +175,31 @@ def clear_stock_list_cache() -> None:
     """Forget the cached stock list (used by tests so each one starts fresh)."""
     _stock_list_cache["stocks"] = []
     _stock_list_cache["loaded_at"] = None
+    _company_names.clear()
+    
+
+# ---------- Company names (for showing "Apple Inc." next to "AAPL") ----------
+
+# Names never expire: a company's name almost never changes, and the dashboard refreshes every 30 seconds
+_company_names: dict[str, str] = {}
+
+
+def get_company_names(symbols: list[str]) -> dict[str, str]:
+    """{symbol: company name}, e.g. {"AAPL": "Apple Inc. Common Stock"}. "" when the name can't be found.
+
+    Each name is fetched from Alpaca once, then remembered. A name is only a nice-to-have, so if Alpaca
+    can't answer, this returns "" for now (and tries again next time) instead of failing the whole page.
+    """
+    for symbol in symbols:
+        if symbol in _company_names:
+            continue
+        try:
+            asset = trading_client.get_asset(symbol)
+        except (APIError, RequestException):
+            continue  # not remembered, so the next request tries again
+        _company_names[symbol] = asset.get("name") or ""
+    return {symbol: _company_names.get(symbol, "") for symbol in symbols}
+
 
 
 # ---------- Corporate actions (splits and dividends) ----------

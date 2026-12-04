@@ -5,7 +5,7 @@ import models
 import schemas
 from database import get_db
 from dependencies import get_current_user
-from market_data import get_latest_prices
+from market_data import get_company_names, get_latest_prices
 from valuation import calculate_holdings_value, pending_dividend_totals
 
 router = APIRouter(prefix="/portfolio", tags=["Portfolio"])
@@ -24,6 +24,7 @@ def get_portfolio(
 
     # 2. Fetch live prices for every symbol in ONE Alpaca request
     prices = get_latest_prices([holding.symbol for holding in holdings])
+    names = get_company_names([holding.symbol for holding in holdings])
 
     # 3. Value each holding
     holding_rows = []
@@ -35,6 +36,7 @@ def get_portfolio(
         cost_basis = quantity * average_buy_price
         holding_rows.append({
             "symbol": holding.symbol,
+            "name": names[holding.symbol],
             "quantity": quantity,
             "average_buy_price": round(average_buy_price, 2),
             "current_price": round(current_price, 2),

@@ -38,6 +38,7 @@ class TradeResponse(BaseModel):
 
 class HoldingResponse(BaseModel):
     symbol: str
+    name: str
     quantity: float
     average_buy_price: float
     current_price: float
@@ -101,6 +102,7 @@ class MonteCarloResponse(BaseModel):
 
 class QuoteResponse(BaseModel):
     symbol: str
+    name: str
     last_trade_price: float
     bid_price: float | None   # what you'd get if you sold now (None = no live bid, e.g. market closed)
     ask_price: float | None   # what you'd pay if you bought now (None = no live ask)
